@@ -1,4 +1,6 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -9,11 +11,11 @@
       "destination": "/en/index.html"
     },
     {
-      "source": "/en/(.*)",
+      "source": "/en/privacy",
       "destination": "/en/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/privacidade",
       "destination": "/index.html"
     }
   ]

@@ -1,6 +1,9 @@
-// Gera dist/en/index.html a partir de dist/index.html, com título, descrição, imagem e
-// tags de compartilhamento em inglês. Google, LinkedIn e WhatsApp leem o HTML sem rodar
-// JavaScript, então a versão /en precisa de um HTML próprio para aparecer em inglês.
+// Gera, a partir de dist/index.html:
+//  - dist/en/index.html, com título, descrição, imagem e tags de compartilhamento em inglês.
+//    Google, LinkedIn e WhatsApp leem o HTML sem rodar JavaScript, então a versão /en
+//    precisa de um HTML próprio para aparecer em inglês.
+//  - dist/404.html: o mesmo app, para a Vercel responder com HTTP 404 (e não 200) em
+//    qualquer endereço que o site não tem. O React mostra a tela de "não encontrada".
 // Roda depois do `vite build` (veja o script "build" no package.json).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -53,3 +56,15 @@ const destino = join(raiz, 'dist', 'en', 'index.html');
 mkdirSync(dirname(destino), { recursive: true });
 writeFileSync(destino, html);
 console.log(`paginas-por-idioma: ${TROCAS.length} trocas, gerado dist/en/index.html`);
+
+// 404.html: sem canonical nem hreflang (não são uma página de verdade) e com noindex
+const htmlPt = readFileSync(origem, 'utf8');
+const canonico = `<link rel="canonical" href="${SITE}/">`;
+const alternativas = htmlPt.match(/[ \t]*<link rel="alternate" hreflang="[^"]*" href="[^"]*">\r?\n?/g) ?? [];
+if (htmlPt.split(canonico).length - 1 !== 1 || alternativas.length !== 3) {
+  throw new Error(`paginas-por-idioma: o index.html mudou; esperava 1 canonical e 3 hreflang, achei ${alternativas.length} hreflang`);
+}
+let html404 = htmlPt.replace(canonico, '<meta name="robots" content="noindex">');
+for (const alternativa of alternativas) html404 = html404.replace(alternativa, '');
+writeFileSync(join(raiz, 'dist', '404.html'), html404);
+console.log('paginas-por-idioma: gerado dist/404.html');

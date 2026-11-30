@@ -109,7 +109,7 @@ Os números abaixo são **estimativas** — não há dados de tráfego no reposi
 | Conteúdo | [src/data/portfolioData.js](../src/data/portfolioData.js) | Fonte única de verdade (9,7 kB) |
 | Widget do chat | [src/components/Chatbot.jsx](../src/components/Chatbot.jsx) | Estado da conversa em memória, `POST /api/chat` |
 | API do chat | [api/index.js](../api/index.js) | Validação, rate limit, filtro de escopo, resposta |
-| Roteamento Vercel | [vercel.json](../vercel.json) | `/api/*` → função; resto → `index.html` |
+| Roteamento Vercel | [vercel.json](../vercel.json) | `/api/*` → função; só as páginas que existem (`/privacidade`, `/en`, `/en/privacy`) → app; qualquer outro endereço → HTTP 404 com `404.html` (o mesmo app, que mostra a tela de erro). Página nova em `rotas.jsx` precisa de regra aqui; um teste confere |
 
 ### 3.3 Fluxo de uma mensagem do chat (hoje)
 
